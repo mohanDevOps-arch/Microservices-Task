@@ -1,0 +1,48 @@
+services:
+  user-service:
+    build:
+      context: ./Microservices/user-service
+    container_name: user-service
+    ports:
+      - "3000:3000"
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  product-service:
+    build:
+      context: ./Microservices/product-service
+    container_name: product-service
+    ports:
+      - "3001:3001"
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./Microservices/order-service
+    container_name: order-service
+    ports:
+      - "3002:3002"
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  gateway-service:
+    build:
+      context: ./Microservices/gateway-service
+    container_name: gateway-service
+    ports:
+      - "3003:3003"
+    networks:
+      - microservices-net
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    restart: unless-stopped
+
+networks:
+  microservices-net:
+    driver: bridge
