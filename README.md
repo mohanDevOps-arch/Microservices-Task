@@ -195,22 +195,24 @@ If this fails, restart Docker Desktop and try again.
 
 ## Screenshots
 
-Add screenshots of the following for your submission:
+### Docker Desktop — containers running
 
-1. **Containers running** — output of `docker compose ps`
-2. **Build success** — output of `docker compose up --build`
-3. **Service responses** — browser or terminal showing `/users`, `/products`, and `/api/users` endpoints
+![Docker Desktop showing all containers running](screenshots/docker-desktop.png)
 
-Example commands to capture:
+### Build success — `docker compose up --build`
 
-```bash
-docker compose ps
-curl http://localhost:3000/users
-curl http://localhost:3003/api/products
-```
+![Docker Compose build output](screenshots/docker-build.png)
 
-## Submission
+### Containers running — `docker compose ps`
 
-1. Fork this repository
-2. Push your changes to your fork
-3. Submit your fork URL on VLearn
+![docker compose ps output](screenshots/docker-ps.png)
+
+### Service responses
+
+**User Service** — `http://localhost:3000/users`
+
+![User service response](screenshots/users.png)
+
+**Gateway Service** — `http://localhost:3003/api/products`
+
+![Gateway products API response](screenshots/api-product.png)
