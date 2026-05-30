@@ -1,68 +1,216 @@
-# Microservices-Task
+# Microservices Docker Task
 
-## Overview
-This document provides details on testing various services after running the `docker-compose` file. These services include User, Product, Order, and Gateway Services. Each service has its own endpoints for testing purposes.
+Containerized Node.js microservices orchestrated with Docker Compose.
 
----
+## Architecture
 
-## Services and Endpoints
+| Service         | Port | Description                          |
+|-----------------|------|--------------------------------------|
+| User Service    | 3000 | Returns list of users                |
+| Product Service | 3001 | Returns list of products             |
+| Order Service   | 3002 | Manages orders (GET/POST)            |
+| Gateway Service | 3003 | Routes requests to backend services  |
 
-### **User Service**
-- **Base URL:** `http://localhost:3000`
-- **Endpoints:**
-  - **List Users:**  
-    ```
-    curl http://localhost:3000/users
-    ```
-    Or open in your browser: [http://localhost:3000/users](http://localhost:3000/users)
+All services communicate over a shared Docker network (`microservices-network`).
 
----
+## Prerequisites
 
-### **Product Service**
-- **Base URL:** `http://localhost:3001`
-- **Endpoints:**
-  - **List Products:**  
-    ```
-    curl http://localhost:3001/products
-    ```
-    Or open in your browser: [http://localhost:3001/products](http://localhost:3001/products)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
+- Docker Compose v2+ (included with Docker Desktop)
 
----
+## Setup Instructions
 
-### **Order Service**
-- **Base URL:** `http://localhost:3002`
-- **Endpoints:**
-  - **List Orders:**  
-    ```
-    curl http://localhost:3002/orders
-    ```
-    Or open in your browser: [http://localhost:3002/orders](http://localhost:3002/orders)
+1. **Clone the repository**
 
----
-
-### **Gateway Service**
-- **Base URL:** `http://localhost:3003/api`
-- **Endpoints:**
-  - **Users:**  
-    ```
-    curl http://localhost:3003/api/users
-    ```
-  - **Products:**  
-    ```
-    curl http://localhost:3003/api/products
-    ```
-  - **Orders:**  
-    ```
-    curl http://localhost:3003/api/orders
-    ```
-
----
-
-## Instructions
-1. Start all services using the `docker-compose` file:
+   ```bash
+   git clone <your-fork-url>
+   cd Microservices-Task
    ```
-   docker-compose up
-   ```
-2. Once the services are running, use the above endpoints to verify the functionality.
 
-Happy testing!
+2. **Build and start all services**
+
+   From the project root:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   To run in detached (background) mode:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. **Verify containers are running**
+
+   ```bash
+   docker compose ps
+   ```
+
+   All four services should show status `running`.
+
+4. **Stop the services**
+
+   ```bash
+   docker compose down
+   ```
+
+## How to Test Each Service
+
+### User Service (Port 3000)
+
+```bash
+curl http://localhost:3000/health
+curl http://localhost:3000/users
+```
+
+Expected `/users` response:
+
+```json
+[{"id":1,"name":"John Doe"},{"id":2,"name":"Jane Smith"}]
+```
+
+### Product Service (Port 3001)
+
+```bash
+curl http://localhost:3001/health
+curl http://localhost:3001/products
+```
+
+Expected `/products` response:
+
+```json
+[{"id":1,"name":"Laptop","price":999},{"id":2,"name":"Phone","price":699}]
+```
+
+### Order Service (Port 3002)
+
+```bash
+curl http://localhost:3002/health
+curl http://localhost:3002/orders
+```
+
+Create an order:
+
+```bash
+curl -X POST http://localhost:3002/orders \
+  -H "Content-Type: application/json" \
+  -d '{"userId": 1, "productId": 1}'
+```
+
+### Gateway Service (Port 3003)
+
+The gateway proxies requests to the backend services via the Docker network.
+
+```bash
+curl http://localhost:3003/health
+curl http://localhost:3003/api/users
+curl http://localhost:3003/api/products
+curl http://localhost:3003/api/orders
+```
+
+Create an order via gateway:
+
+```bash
+curl -X POST http://localhost:3003/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"userId": 1, "productId": 2}'
+```
+
+## Project Structure
+
+```
+Microservices-Task/
+├── Microservices/
+│   ├── user-service/       # Source + Dockerfile
+│   ├── product-service/
+│   ├── order-service/
+│   └── gateway-service/
+├── docker-compose.yml
+└── README.md
+```
+
+## Dockerfile Details
+
+Each Dockerfile:
+
+- Uses `node:18-alpine` as the base image
+- Sets `/app` as the working directory
+- Installs dependencies from `package.json`
+- Exposes the service-specific port
+- Starts the service with `CMD ["node", "app.js"]`
+
+## Troubleshooting
+
+### Port already in use
+
+If you see `Bind for 0.0.0.0:3000 failed: port is already allocated`:
+
+```bash
+# Find process using the port (macOS/Linux)
+lsof -i :3000
+
+# Stop existing containers
+docker compose down
+```
+
+### Services fail to start
+
+Check container logs:
+
+```bash
+docker compose logs user-service
+docker compose logs gateway-service
+```
+
+Rebuild from scratch:
+
+```bash
+docker compose down
+docker compose build --no-cache
+docker compose up
+```
+
+### Gateway returns 500 errors
+
+The gateway depends on backend services. Ensure all services are running:
+
+```bash
+docker compose ps
+```
+
+Wait a few seconds after startup for all services to be ready, then retry.
+
+### Docker daemon not running
+
+Ensure Docker Desktop is started before running `docker compose up`.
+
+### Cannot connect to Docker
+
+```bash
+docker info
+```
+
+If this fails, restart Docker Desktop and try again.
+
+## Screenshots
+
+Add screenshots of the following for your submission:
+
+1. **Containers running** — output of `docker compose ps`
+2. **Build success** — output of `docker compose up --build`
+3. **Service responses** — browser or terminal showing `/users`, `/products`, and `/api/users` endpoints
+
+Example commands to capture:
+
+```bash
+docker compose ps
+curl http://localhost:3000/users
+curl http://localhost:3003/api/products
+```
+
+## Submission
+
+1. Fork this repository
+2. Push your changes to your fork
+3. Submit your fork URL on VLearn
