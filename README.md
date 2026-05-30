@@ -1,68 +1,43 @@
-# Microservices-Task
+# Microservices Task
 
-## Overview
-This document provides details on testing various services after running the `docker-compose` file. These services include User, Product, Order, and Gateway Services. Each service has its own endpoints for testing purposes.
+Four Node.js services orchestrated with Docker Compose.
 
----
+| Service         | Port |
+|-----------------|------|
+| user-service    | 3000 |
+| product-service | 3001 |
+| order-service   | 3002 |
+| gateway-service | 3003 |
 
-## Services and Endpoints
+## Setup
 
-### **User Service**
-- **Base URL:** `http://localhost:3000`
-- **Endpoints:**
-  - **List Users:**  
-    ```
-    curl http://localhost:3000/users
-    ```
-    Or open in your browser: [http://localhost:3000/users](http://localhost:3000/users)
+```bash
+docker compose up --build
+```
 
----
+## Testing
 
-### **Product Service**
-- **Base URL:** `http://localhost:3001`
-- **Endpoints:**
-  - **List Products:**  
-    ```
-    curl http://localhost:3001/products
-    ```
-    Or open in your browser: [http://localhost:3001/products](http://localhost:3001/products)
+```bash
+curl http://localhost:3000/users
+curl http://localhost:3001/products
+curl http://localhost:3002/orders
+curl http://localhost:3003/api/users
+curl http://localhost:3003/api/products
+curl http://localhost:3003/api/orders
 
----
+# Create an order
+curl -X POST http://localhost:3003/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"userId": 1, "productId": 1}'
+```
 
-### **Order Service**
-- **Base URL:** `http://localhost:3002`
-- **Endpoints:**
-  - **List Orders:**  
-    ```
-    curl http://localhost:3002/orders
-    ```
-    Or open in your browser: [http://localhost:3002/orders](http://localhost:3002/orders)
+## Troubleshooting
 
----
+- **Port in use:** change the host port in `docker-compose.yml` (e.g. `"3010:3000"`)
+- **Gateway fails to start:** run `docker compose restart gateway-service`
+- **View logs:** `docker compose logs -f <service-name>`
+- **Rebuild after changes:** `docker compose up --build`
 
-### **Gateway Service**
-- **Base URL:** `http://localhost:3003/api`
-- **Endpoints:**
-  - **Users:**  
-    ```
-    curl http://localhost:3003/api/users
-    ```
-  - **Products:**  
-    ```
-    curl http://localhost:3003/api/products
-    ```
-  - **Orders:**  
-    ```
-    curl http://localhost:3003/api/orders
-    ```
+## Screenshots
 
----
-
-## Instructions
-1. Start all services using the `docker-compose` file:
-   ```
-   docker-compose up
-   ```
-2. Once the services are running, use the above endpoints to verify the functionality.
-
-Happy testing!
+> Add screenshots of `docker compose ps` and service responses here.
