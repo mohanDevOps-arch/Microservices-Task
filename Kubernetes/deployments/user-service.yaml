@@ -1,29 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
   name: user-service
   labels:
     app: user-service
-
 spec:
   replicas: 1
-
   selector:
     matchLabels:
       app: user-service
-
   template:
     metadata:
       labels:
         app: user-service
-
     spec:
       containers:
       - name: user-service
-
-        image: rxborole/user-service:v1
-        imagePullPolicy: IfNotPresent
+        image: user-service:v1
+        imagePullPolicy: Never
 
         ports:
         - containerPort: 3000
@@ -36,21 +30,20 @@ spec:
           requests:
             cpu: "100m"
             memory: "128Mi"
-
           limits:
             cpu: "250m"
             memory: "256Mi"
 
         readinessProbe:
           httpGet:
-            path: /
+            path: /health
             port: 3000
           initialDelaySeconds: 5
           periodSeconds: 10
 
         livenessProbe:
           httpGet:
-            path: /
+            path: /health
             port: 3000
           initialDelaySeconds: 15
           periodSeconds: 15

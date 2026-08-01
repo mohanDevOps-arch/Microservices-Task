@@ -3,13 +3,17 @@ kind: Service
 
 metadata:
   name: product-service
+  labels:
+    app: product-service
 
 spec:
+  type: ClusterIP
+
   selector:
     app: product-service
 
-  type: ClusterIP
-
   ports:
-  - port: 3001
-    targetPort: 3001
+    - name: http
+      protocol: TCP
+      port: 3001
+      targetPort: 3001
